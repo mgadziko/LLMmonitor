@@ -1,0 +1,24 @@
+<Window x:Class="LLMmonitor.Windows.AddMachineWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add machine" Width="440" Height="390" ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        Background="#F5F7F9" Foreground="{StaticResource InkBrush}">
+  <Grid Margin="24">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel><TextBlock Text="Add machine" FontSize="22" FontWeight="SemiBold"/><TextBlock Text="Remember a local inference endpoint." Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/></StackPanel>
+    <StackPanel Grid.Row="1" Margin="0,20,0,10">
+      <TextBlock Text="Name" FontWeight="SemiBold"/><TextBox x:Name="NameBox" Margin="0,5,0,12" Padding="8" />
+      <TextBlock Text="IP address or hostname" FontWeight="SemiBold"/><TextBox x:Name="AddressBox" Margin="0,5,0,12" Padding="8" />
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
+        <StackPanel Margin="0,0,12,0"><TextBlock Text="Port" FontWeight="SemiBold"/><TextBox x:Name="PortBox" Text="11434" Margin="0,5,0,12" Padding="8"/></StackPanel>
+        <StackPanel Grid.Column="1"><TextBlock Text="Server" FontWeight="SemiBold"/><ComboBox x:Name="KindBox" Margin="0,5,0,12" Padding="6" SelectedIndex="0"><ComboBoxItem Content="Ollama"/><ComboBoxItem Content="OpenAI-compatible"/><ComboBoxItem Content="LM Studio"/></ComboBox></StackPanel>
+      </Grid>
+      <TextBlock Text="SSH host alias (optional)" FontWeight="SemiBold"/><TextBox x:Name="SshBox" Margin="0,5,0,0" Padding="8" />
+      <TextBlock Text="Uses the current Windows user's OpenSSH config and key. No password prompt is attempted." FontSize="11" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+    </StackPanel>
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Click="Cancel_Click">Cancel</Button>
+      <Button Click="Add_Click" Background="{StaticResource AccentBrush}" Foreground="White" BorderBrush="{StaticResource AccentBrush}">Add and check</Button>
+    </StackPanel>
+  </Grid>
+</Window>

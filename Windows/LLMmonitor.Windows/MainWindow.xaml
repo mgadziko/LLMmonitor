@@ -1,0 +1,103 @@
+<Window x:Class="LLMmonitor.Windows.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LLMmonitor" Width="1260" Height="810" MinWidth="960" MinHeight="620"
+        Background="#F5F7F9" Foreground="{StaticResource InkBrush}">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="24,18">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource AccentBrush}" Margin="0,0,12,0">
+            <TextBlock Text="L" Foreground="White" FontSize="23" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel>
+            <TextBlock Text="LLMmonitor" FontSize="23" FontWeight="SemiBold" />
+            <TextBlock Text="Your local inference fleet" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="AddButton" Click="Add_Click">Add machine</Button>
+          <Button Click="Export_Click">Export CSV</Button>
+          <Button x:Name="ScanButton" Click="Scan_Click">Scan LAN</Button>
+          <Button x:Name="RefreshButton" Click="Refresh_Click" Background="{StaticResource AccentBrush}" Foreground="White" BorderBrush="{StaticResource AccentBrush}">Refresh</Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <Grid Margin="24,20,24,12">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+      <Grid Grid.Row="0" Margin="0,0,0,16">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="16,13" Margin="0,0,12,0">
+          <StackPanel><TextBlock Text="ONLINE" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/><TextBlock x:Name="OnlineCount" Text="—" FontSize="24" FontWeight="SemiBold" Margin="0,3,0,0"/></StackPanel>
+        </Border>
+        <Border Grid.Column="1" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="16,13" Margin="0,0,12,0">
+          <StackPanel><TextBlock Text="REMEMBERED MACHINES" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/><TextBlock x:Name="MachineCount" Text="—" FontSize="24" FontWeight="SemiBold" Margin="0,3,0,0"/></StackPanel>
+        </Border>
+        <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="16,13">
+          <StackPanel><TextBlock Text="MODEL INVENTORY" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/><TextBlock x:Name="ModelCount" Text="—" FontSize="24" FontWeight="SemiBold" Margin="0,3,0,0"/></StackPanel>
+        </Border>
+      </Grid>
+
+      <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+        <DataGrid x:Name="MachinesGrid" ItemsSource="{Binding Machines}" SelectedItem="{Binding SelectedMachine, Mode=TwoWay}"
+                  AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                  GridLinesVisibility="None" HeadersVisibility="Column" RowHeight="44" SelectionMode="Single"
+                  Background="White" BorderThickness="0" AlternatingRowBackground="#FAFBFC"
+                  SelectionChanged="MachinesGrid_SelectionChanged">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="MACHINE" Binding="{Binding DisplayName}" Width="150" />
+            <DataGridTemplateColumn Header="STATUS" Width="95">
+              <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                <TextBlock Text="{Binding StatusText}" FontWeight="SemiBold" VerticalAlignment="Center">
+                  <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource MutedBrush}"/><Style.Triggers><DataTrigger Binding="{Binding IsOnline}" Value="True"><Setter Property="Foreground" Value="#087E5B"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                </TextBlock>
+              </DataTemplate></DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="SERVER" Binding="{Binding ServerKind}" Width="155" />
+            <DataGridTextColumn Header="ADDRESS" Binding="{Binding Endpoint}" Width="155" />
+            <DataGridTextColumn Header="GPUS" Binding="{Binding GpuSummary}" Width="190" />
+            <DataGridTextColumn Header="MODELS" Binding="{Binding ModelSummary}" Width="*" />
+            <DataGridTextColumn Header="LAST SEEN" Binding="{Binding LastSeenText}" Width="150" />
+          </DataGrid.Columns>
+          <DataGrid.ContextMenu><ContextMenu>
+            <MenuItem Header="Refresh selected" Click="RefreshSelected_Click" />
+            <MenuItem Header="Remove from library" Click="RemoveSelected_Click" />
+          </ContextMenu></DataGrid.ContextMenu>
+        </DataGrid>
+      </Border>
+
+      <Border Grid.Row="2" Margin="0,12,0,0" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Padding="16,12">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="1.5*"/></Grid.ColumnDefinitions>
+          <StackPanel Grid.Column="0" Margin="0,0,18,0">
+            <TextBlock Text="SELECTED MACHINE" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+            <TextBlock x:Name="DetailName" Text="Select a machine to inspect it" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,0"/>
+            <TextBlock x:Name="DetailEndpoint" Text="" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0"/>
+            <TextBlock x:Name="DetailError" Text="" Foreground="#B42318" TextWrapping="Wrap" Margin="0,4,0,0"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="0,0,18,0">
+            <TextBlock Text="GPU TELEMETRY" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+            <ItemsControl x:Name="GpuList" Margin="0,5,0,0">
+              <ItemsControl.ItemTemplate><DataTemplate><TextBlock TextWrapping="Wrap" Margin="0,1,0,1"><Run Text="GPU "/><Run Text="{Binding Index}"/><Run Text=" · "/><Run Text="{Binding Name}"/><Run Text="  "/><Run Text="{Binding Temperature}"/><Run Text="  "/><Run Text="{Binding Utilization}"/></TextBlock></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock x:Name="GpuEmpty" Text="Refresh a machine with an SSH host to sample NVIDIA telemetry." Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Text="INSTALLED MODELS" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"/>
+            <ItemsControl x:Name="ModelList" Margin="0,5,0,0">
+              <ItemsControl.ItemTemplate><DataTemplate><StackPanel Margin="0,1,0,3"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding ApiAlias, StringFormat=API alias: {0}}" Foreground="{StaticResource MutedBrush}" FontSize="10"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock x:Name="ModelsEmpty" Text="No model inventory has been reported." Foreground="{StaticResource MutedBrush}" Margin="0,4,0,0"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+    <Border DockPanel.Dock="Bottom" Background="White" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="24,8">
+      <TextBlock x:Name="FooterStatus" Text="Ready" Foreground="{StaticResource MutedBrush}" FontSize="11"/>
+    </Border>
+  </DockPanel>
+</Window>
