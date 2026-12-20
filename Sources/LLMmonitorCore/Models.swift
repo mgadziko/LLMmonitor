@@ -57,9 +57,10 @@ public struct Machine: Codable, Identifiable, Hashable, Sendable {
         return [
             "192.168.4.57": "GreenLotus",
             "192.168.4.78": "Hal",
-            "192.168.4.101": "Cheyenne",
+            "192.168.4.54": "Cheyenne",
             "192.168.4.150": "BlackLotus",
             "192.168.4.164": "Organon",
+            "192.168.4.121": "Organon",
             "192.168.4.165": "WhiteLotus"
         ][address]
     }
